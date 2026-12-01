@@ -19,6 +19,16 @@ html,body{margin:0;height:100%;background:#f3dfe6;color:var(--ink);font:16px/1.5
 .hud p{margin:0;font-size:13px;color:var(--soft)}
 .hud h1{margin:2px 0 3px;font:700 clamp(24px,4.6vw,34px)/1.1 "Gowun Batang",serif;color:var(--ink)}
 .hud .stat span{font-variant-numeric:tabular-nums}
+.tr{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:calc(env(safe-area-inset-right) + 14px);display:flex;flex-direction:column;gap:8px;z-index:3;transition:top .35s}
+.tr .b{width:56px;height:56px;font-size:12px}
+body.sc .tr{top:calc(env(safe-area-inset-top) + 76px)}body.sc #view{display:none}
+.joy{position:fixed;left:calc(env(safe-area-inset-left) + 34px);bottom:calc(env(safe-area-inset-bottom) + 120px);width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.18);pointer-events:none;opacity:0;transition:opacity .25s;transform:translate(55px,55px)}
+body.fp .joy{opacity:.55}body.fp .joy.on{opacity:.9}body.sc .joy{opacity:0}
+.knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(60,50,90,.25)}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}.flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.photoCard img{width:100%;max-height:62vh;object-fit:contain;border-radius:6px;background:#eee;box-shadow:0 6px 20px rgba(60,50,90,.2)}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}}
 .mechip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:2px 0 4px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font:14px "Gowun Dodum",sans-serif;cursor:pointer}
 .mechip svg{width:15px;height:15px;opacity:.7}#meDot{width:10px;height:10px;border-radius:50%}
 .sheet{position:fixed;inset:0;z-index:7;display:grid;place-items:end center;background:rgba(59,53,87,.28);padding:16px}
@@ -94,6 +104,16 @@ body.sc-d #pileT{visibility:hidden}
   <p class="stat"><span id="steps">0</span>걸음 · 눈사람 <span id="men">0</span> · <span id="who">혼자 노는 중</span></p>
 </header>
 <div id="hint" class="hint"></div>
+<div class="tr">
+  <button id="view" class="b ic" aria-label="1인칭으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="viewT">1인칭</span></button>
+  <button id="shot" class="b ic" aria-label="사진 찍기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>사진</span></button>
+</div>
+<div id="joy" class="joy"><div id="knob" class="knob"></div></div>
+<div id="flash" class="flash"></div>
+<div id="photo" class="sheet" hidden><div class="sheetCard photoCard" role="dialog" aria-label="찍은 사진">
+  <img id="phImg" alt="방금 찍은 눈밭 사진">
+  <div class="row end"><button id="phClose" class="pill" type="button">닫기</button><button id="phShare" class="pill" type="button">공유</button><button id="phSave" class="pill main" type="button">저장</button></div>
+</div></div>
 <nav class="bar">
   <button id="roll" class="b main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M8 11.5c1.2-2 3-2.8 5.2-2.4"/></svg><span id="rollT">굴리기</span></button>
   <div class="grp"><button id="deco" class="b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.2 5.6L20 9.4l-4.5 3.8 1.5 5.8L12 16l-5 3 1.5-5.8L4 9.4l5.8-.8z"/></svg><span>꾸미기</span></button>
@@ -139,7 +159,8 @@ body.sc-d #pileT{visibility:hidden}
     <li>조각하기 → 깎고, 깎은 눈을 다시 붙이고, 칠해요</li>
     <li>꾸미기 → 숯·당근·나뭇가지·목도리를 원하는 곳에 붙여요</li>
     <li>나무를 톡 건드려 보세요</li>
-    <li class="desk"><kbd>WASD</kbd> 걷기 · <kbd>Space</kbd> 굴리기 · <kbd>E</kbd> 꾸미기 · <kbd>C</kbd> 조각하기</li>
+    <li>오른쪽 위 버튼으로 1인칭 시점과 사진 찍기</li>
+    <li class="desk"><kbd>WASD</kbd> 걷기 · <kbd>Space</kbd> 굴리기 · <kbd>E</kbd> 꾸미기 · <kbd>C</kbd> 조각하기 · <kbd>V</kbd> 시점 · <kbd>P</kbd> 사진</li>
   </ul>
   <button id="go" class="go">눈밭으로 들어가기</button>
   <p class="s credit">눈 밟는 소리: Ryding, <a href="https://freesound.org/people/Ryding/sounds/94337/">freesound.org</a> (CC0)</p>
@@ -603,17 +624,22 @@ function aim(e){setRay(e);if(ray.ray.intersectPlane(plane,hitV))target={x:hitV.x
 function pdist(){const a=[...ptrs.values()];return a.length<2?1:Math.hypot(a[0].clientX-a[1].clientX,a[0].clientY-a[1].clientY)}
 const cvs=R.domElement;
 cvs.addEventListener('pointerdown',e=>{initAudio();ptrs.set(e.pointerId,e);try{cvs.setPointerCapture(e.pointerId)}catch(_){}warm=e;warmT=performance.now();
+  if(mode==='field'&&fp){if(!joy&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.42){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,dx:0,dy:0};placeJoy()}else if(!look)look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};return}
   if(ptrs.size===2){target=null;stroking=false;orbiting=false;if(dragIt)decUp();pinch0=pdist();ptrs.z0=mode==='field'?zoomT:orb.d;return}
   if(mode==='field'){setRay(e);const th=ray.intersectObjects(treeHits,false)[0];if(th){const tr=trees[th.object.userData.tree];jiggle(tr,1,10);boing(tr.s);if(net)net.fx({k:'t',i:th.object.userData.tree});return}aim(e);}
   else if(mode==='decor'){if(!decDown(e)){orbiting=true;lastX=e.clientX;lastY=e.clientY}}
   else{const h=tool==='orbit'?null:sculptHit(e);if(h){if(tool==='add'&&bucket<=1e-6){hint('먼저 깎기로 눈을 모아 주세요')}else{pushUndo();stroking=true;sPtr=e}}else{orbiting=true;lastX=e.clientX;lastY=e.clientY}}});
 cvs.addEventListener('pointermove',e=>{warm=e;warmT=performance.now();if(!ptrs.has(e.pointerId)){if(mode==='sculpt'&&e.pointerType==='mouse')sPtr=e;return}ptrs.set(e.pointerId,e);
+  if(mode==='field'&&fp){if(joy&&joy.id===e.pointerId){let dx=e.clientX-joy.x0,dy=e.clientY-joy.y0;const l=Math.hypot(dx,dy);if(l>50){dx*=50/l;dy*=50/l}joy.dx=dx;joy.dy=dy;placeJoy()}
+    else if(look&&look.id===e.pointerId){yaw-=(e.clientX-look.x)*.0055;pitch=Math.max(-1.25,Math.min(.75,pitch-(e.clientY-look.y)*.0045));look.x=e.clientX;look.y=e.clientY}return}
   if(ptrs.size===2&&pinch0){const k=pinch0/pdist();if(mode==='field')zoomT=Math.max(.5,Math.min(1.7,ptrs.z0*k));else orb.d=Math.max(.9,Math.min(9,ptrs.z0*k));return}
   if(mode==='field')aim(e);else if(dragIt){const h=sculptHit(e);if(h)pose(dragIt,h)}else if(stroking)sPtr=e;else if(orbiting){orb.th-=(e.clientX-lastX)*.008;orb.ph=Math.max(-.15,Math.min(1.35,orb.ph+(e.clientY-lastY)*.006));lastX=e.clientX;lastY=e.clientY}});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(!ptrs.size){stroking=false;orbiting=false;if(dragIt)decUp();if(e.pointerType!=='mouse')warm=null}};
+const up=e=>{if(joy&&joy.id===e.pointerId){joy=null;placeJoy()}
+  if(look&&look.id===e.pointerId){if(mode==='field'&&Math.hypot(e.clientX-look.sx,e.clientY-look.sy)<8&&performance.now()-look.t<350){setRay(e);const th=ray.intersectObjects(treeHits,false)[0];if(th){const tr=trees[th.object.userData.tree];jiggle(tr,1,10);boing(tr.s);if(net)net.fx({k:'t',i:th.object.userData.tree})}}look=null}
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(!ptrs.size){stroking=false;orbiting=false;if(dragIt)decUp();if(e.pointerType!=='mouse')warm=null}};
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')warm=null});
 cvs.addEventListener('wheel',e=>{e.preventDefault();if(mode==='field')zoomT=Math.max(.5,Math.min(1.7,zoomT*(1+e.deltaY*.001)));else orb.d=Math.max(.9,Math.min(9,orb.d*(1+e.deltaY*.001)))},{passive:false});
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.repeat)return;if(e.code==='Space'){e.preventDefault();toggleRoll()}if(e.code==='KeyE')mode==='field'?enterDecor():exitWork();if(e.code==='KeyC')mode==='field'?enterSculpt():exitWork();if(e.code==='KeyZ'&&mode!=='field')mode==='decor'?decUndo():undo();});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.repeat)return;if(e.code==='Space'){e.preventDefault();toggleRoll()}if(e.code==='KeyE')mode==='field'?enterDecor():exitWork();if(e.code==='KeyC')mode==='field'?enterSculpt():exitWork();if(e.code==='KeyV')toggleView();if(e.code==='KeyP')takePhoto();if(e.code==='KeyZ'&&mode!=='field')mode==='decor'?decUndo():undo();});
 addEventListener('keyup',e=>{keys[e.code]=false});
 window.snowSpace={move:(x,z)=>{ext={x,z,t:performance.now()}},grab:toggleRoll,decorate:enterDecor,sculpt:enterSculpt,done:exitWork,get holding(){return!!hold}};
 $('roll').onclick=toggleRoll;$('deco').onclick=enterDecor;$('carve').onclick=enterSculpt;
@@ -728,8 +754,36 @@ function saveName(){const v=cleanName($('meIn').value);if(!v){$('meErr').textCon
 $('meSave').onclick=saveName;$('meIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')saveName();if(e.key==='Escape')closeMe()});
 showMe();
 
+/* ================= 1인칭 · 사진 ================= */
+let fp=false,yaw=0,pitch=-.12,joy=null,look=null;
+function placeJoy(){const j=$('joy'),k=$('knob');j.classList.toggle('on',!!joy);
+  if(joy){j.style.left=joy.x0+'px';j.style.top=joy.y0+'px';j.style.bottom='auto';j.style.transform='none';k.style.transform=`translate(${joy.dx}px,${joy.dy}px)`}
+  else{j.style.left='';j.style.top='';j.style.bottom='';j.style.transform='';k.style.transform=''}}
+function toggleView(){initAudio();if(mode!=='field')return;fp=!fp;document.body.classList.toggle('fp',fp);if(fp){yaw=head;pitch=-.12;target=null}joy=null;look=null;placeJoy();
+  $('viewT').textContent=fp?'3인칭':'1인칭';$('view').setAttribute('aria-label',fp?'3인칭으로 보기':'1인칭으로 보기');
+  hint(fp?(matchMedia('(hover:hover)').matches?'WASD로 걷고, 끌어서 둘러봐요':'왼쪽 아래를 끌면 걷고, 화면을 끌면 둘러봐요'):'위에서 내려다보기');}
+$('view').onclick=toggleView;
+function shutter(){if(!AC||muted)return;const t=AC.currentTime;grain(t,.035,3200,1.2,.35);grain(t+.06,.05,1800,1.2,.28);grain(t+.06,.12,500,.7,.15,'lowpass')}
+let phURL=null,phFile=null;
+async function takePhoto(){initAudio();const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');shutter();
+  R.render(S,cam);const src=R.domElement,w=src.width,h=src.height,m=Math.min(w,h),pad=Math.round(m*.04),bot=Math.round(m*.17);
+  const c=document.createElement('canvas');c.width=w+pad*2;c.height=h+pad+bot;const x=c.getContext('2d');x.fillStyle='#fbfaf7';x.fillRect(0,0,c.width,c.height);x.drawImage(src,pad,pad);
+  try{await document.fonts.ready}catch(e){}
+  const fs=Math.round(bot*.27),d=new Date(),p2=n=>String(n).padStart(2,'0'),ds=`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())}`;
+  x.textBaseline='middle';x.fillStyle='#3b3557';x.font=`700 ${fs}px "Gowun Batang",serif`;x.fillText('첫눈 위를 걷기',pad,h+pad+bot*.4);
+  x.font=`${Math.round(fs*.6)}px "Gowun Dodum",sans-serif`;x.fillStyle='#6d6690';x.fillText(ME.name+' · '+ds,pad,h+pad+bot*.74);
+  x.textAlign='right';x.fillText('i0kyung.github.io/snow-together',c.width-pad,h+pad+bot*.74);
+  x.textAlign='left';x.fillStyle=hex(COATS[ME.ci]);x.beginPath();x.arc(c.width-pad-fs*.35,h+pad+bot*.4,fs*.28,0,7);x.fill();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!blob){hint('사진을 만들지 못했어요');return}
+  if(phURL)URL.revokeObjectURL(phURL);phURL=URL.createObjectURL(blob);const st=`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  phFile=new File([blob],`snow-${st}.jpg`,{type:'image/jpeg'});$('phImg').src=phURL;
+  $('phShare').hidden=!(navigator.canShare&&navigator.canShare({files:[phFile]}));$('photo').hidden=false;}
+$('shot').onclick=takePhoto;
+$('phClose').onclick=()=>{$('photo').hidden=true};$('photo').addEventListener('click',e=>{if(e.target===$('photo'))$('photo').hidden=true});
+$('phSave').onclick=()=>{if(!phURL)return;const a=document.createElement('a');a.href=phURL;a.download=phFile.name;document.body.appendChild(a);a.click();a.remove();hint('사진을 저장했어요')};
+$('phShare').onclick=async()=>{try{await navigator.share({files:[phFile],title:'첫눈 위를 걷기',text:'함께 만드는 눈밭 · https://i0kyung.github.io/snow-together/'})}catch(e){}};
 /* ================= 루프 ================= */
-function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?52:40;cam.updateProjectionMatrix();
+let baseFov=40;function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;baseFov=cam.aspect<.8?52:40;cam.fov=fp&&mode==='field'?68:baseFov;cam.updateProjectionMatrix();
   SCALE.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));}
 addEventListener('resize',resize);resize();
 const camPos=new THREE.Vector3(pos.x,14,pos.z+12),tv=new THREE.Vector3(),rO=new THREE.Vector3(),rD=new THREE.Vector3();
@@ -737,12 +791,16 @@ let last=performance.now(),T=0,fillT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.t.value=T;
   /* 이동 */
   let mx=0,mz=0,moved=0;
-  if(mode==='field'){mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+  if(mode==='field'&&fp){if(keys.ArrowLeft)yaw+=dt*2.2;if(keys.ArrowRight)yaw-=dt*2.2;
+    let fw=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),st=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+    if(joy){fw-=joy.dy/50;st+=joy.dx/50}if(ext&&now-ext.t<250){mx=ext.x;mz=ext.z}else{const sy=Math.sin(yaw),cy=Math.cos(yaw);mx=sy*fw-cy*st;mz=cy*fw+sy*st}target=null}
+  else if(mode==='field'){mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);mz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
     if(mx||mz)target=null;else if(ext&&now-ext.t<250){mx=ext.x;mz=ext.z}
     else if(target){const dx=target.x-pos.x,dz=target.z-pos.z,d=Math.hypot(dx,dz);if(d>.15){const k=Math.min(1,d/.6);mx=dx/d*k;mz=dz/d*k}else target=null}}
   const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml}
   const spd=(hold?2.4+.6/(1+hold.b.r*2):3.4)*Math.min(1,ml),ox=pos.x,oz=pos.z;
-  if(spd>.01){const th=Math.atan2(mx,mz);let da=th-head;da=Math.atan2(Math.sin(da),Math.cos(da));head+=da*Math.min(1,dt*10);pos.x+=mx/Math.max(ml,1e-6)*spd*dt;pos.z+=mz/Math.max(ml,1e-6)*spd*dt;}
+  if(fp&&mode==='field')head=yaw;
+  if(spd>.01){if(!(fp&&mode==='field')){const th=Math.atan2(mx,mz);let da=th-head;da=Math.atan2(Math.sin(da),Math.cos(da));head+=da*Math.min(1,dt*10)}pos.x+=mx/Math.max(ml,1e-6)*spd*dt;pos.z+=mz/Math.max(ml,1e-6)*spd*dt;}
   for(const c of colliders){const dx=pos.x-c.x,dz=pos.z-c.z,d=Math.hypot(dx,dz),m=c.r+.28;if(d<m&&d>1e-4){pos.x=c.x+dx/d*m;pos.z=c.z+dz/d*m}}
   pos.x=Math.max(-H+2,Math.min(H-2,pos.x));pos.z=Math.max(-H+2,Math.min(H-2,pos.z));
   moved=Math.hypot(pos.x-ox,pos.z-oz);
@@ -752,6 +810,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.t.va
       if(fresh){for(let k=0;k<2;k++)chunk(fx+f.x*.1,.04,fz+f.z*.1,.014+Math.random()*.016,f.x*.7+(Math.random()-.5)*.5,.7+Math.random()*.5,f.z*.7+(Math.random()-.5)*.5,.6);
         for(let k=0;k<4;k++)glint(fx,.05,fz,2,.012+Math.random()*.01,.5,(Math.random()-.5)*.5+f.x*.3,.3+Math.random()*.3,(Math.random()-.5)*.5+f.z*.3)}}}
   const sw=Math.sin(phase),bob=moved>1e-4?Math.abs(sw):0;
+  const fpOn=fp&&mode==='field';body.visible=!fpOn;if(myLabel)myLabel.visible=!fpOn;
   P.position.set(pos.x,bob*.05,pos.z);P.rotation.y=head;body.rotation.z=moved>1e-4?sw*.05:0;
   bootL.position.z=.02+sw*.08*Math.min(1,bob*4);bootR.position.z=.02-sw*.08*Math.min(1,bob*4);
   mitL.position.z=.05+(hold?.25:-sw*.06);mitR.position.z=.05+(hold?.25:sw*.06);mitL.position.y=mitR.position.y=hold?.38:.42;
@@ -827,9 +886,13 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;U.t.va
   stepRemote(dt,now);sendPos(dt);
   /* 카메라 */
   zoom+=(zoomT-zoom)*Math.min(1,dt*6);
+  if(fpOn){const sy=Math.sin(yaw),cy=Math.cos(yaw),cp=Math.cos(pitch);camPos.set(pos.x+sy*.06,1.1+bob*.045,pos.z+cy*.06);camT.copy(P.position);
+    cam.position.copy(camPos);cam.lookAt(camPos.x+sy*cp,camPos.y+Math.sin(pitch),camPos.z+cy*cp);}
+  else{
   if(mode==='field'){focus.copy(P.position);tv.set(focus.x,focus.y+13.5*zoom,focus.z+9.5*zoom)}
   else{focus.copy(orb.c);tv.set(orb.c.x+Math.sin(orb.th)*Math.cos(orb.ph)*orb.d,orb.c.y+Math.sin(orb.ph)*orb.d,orb.c.z+Math.cos(orb.th)*Math.cos(orb.ph)*orb.d)}
-  const k=1-Math.exp(-dt*(mode==='field'?4:7));camT.lerp(focus,k);camPos.lerp(tv,k);cam.position.copy(camPos);cam.lookAt(camT.x,mode==='field'?.3:camT.y,camT.z);
+  const k=1-Math.exp(-dt*(mode==='field'?4:7));camT.lerp(focus,k);camPos.lerp(tv,k);cam.position.copy(camPos);cam.lookAt(camT.x,mode==='field'?.3:camT.y,camT.z);}
+  if(cam.fov!==(fpOn?68:baseFov)){cam.fov=fpOn?68:baseFov;cam.updateProjectionMatrix();SCALE.value=innerHeight*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360))}
   sky.position.copy(cam.position);gMat.bumpScale+=((mode!=='field'?.18:.6)-gMat.bumpScale)*Math.min(1,dt*5);
   sun.position.set(camT.x+SUN.x*22,SUN.y*22,camT.z+SUN.z*22);sun.target.position.set(camT.x,0,camT.z);
   if(dirty&&now-lastUp>90){tex.needsUpdate=true;dirty=false;lastUp=now}
