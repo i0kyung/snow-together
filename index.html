@@ -19,6 +19,18 @@ html,body{margin:0;height:100%;background:#f3dfe6;color:var(--ink);font:16px/1.5
 .hud p{margin:0;font-size:13px;color:var(--soft)}
 .hud h1{margin:2px 0 3px;font:700 clamp(24px,4.6vw,34px)/1.1 "Gowun Batang",serif;color:var(--ink)}
 .hud .stat span{font-variant-numeric:tabular-nums}
+.mechip{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:2px 0 4px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.75);background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);font:14px "Gowun Dodum",sans-serif;cursor:pointer}
+.mechip svg{width:15px;height:15px;opacity:.7}#meDot{width:10px;height:10px;border-radius:50%}
+.sheet{position:fixed;inset:0;z-index:7;display:grid;place-items:end center;background:rgba(59,53,87,.28);padding:16px}
+.sheet[hidden]{display:none}
+.sheetCard{width:min(420px,100%);margin-bottom:env(safe-area-inset-bottom);padding:18px;border-radius:24px;background:rgba(255,255,255,.94);box-shadow:0 14px 40px rgba(60,50,90,.25);display:grid;gap:14px}
+.sheetCard>b{font:700 20px "Gowun Batang",serif}
+.fld{display:grid;gap:6px;font-size:14px}.fld .sub{color:var(--soft);font-size:12px}
+.nrow{display:flex;gap:8px}.nrow input{flex:1;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);font:16px "Gowun Dodum",sans-serif;color:var(--ink);background:#fff}
+.nrow input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.cols{display:flex;gap:10px;flex-wrap:wrap}.cols button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(60,50,90,.25);cursor:pointer}
+.cols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.err{margin:0;min-height:1.2em;color:#c4413a;font-size:13px}.row.end{justify-content:flex-end}
 .hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 108px);transform:translate(-50%,6px);padding:9px 16px;border-radius:999px;background:rgba(59,53,87,.78);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis;z-index:4}
 .hint.on{opacity:1;transform:translate(-50%,0)}
 body.sc .hint{bottom:calc(env(safe-area-inset-bottom) + 200px)}
@@ -78,6 +90,7 @@ body.sc-d #pileT{visibility:hidden}
 <header class="hud">
   <p>촉감 공방 · 01 눈</p>
   <h1>첫눈 위를 걷기</h1>
+  <button id="me" class="mechip"><span id="meDot"></span><span id="meName"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
   <p class="stat"><span id="steps">0</span>걸음 · 눈사람 <span id="men">0</span> · <span id="who">혼자 노는 중</span></p>
 </header>
 <div id="hint" class="hint"></div>
@@ -106,6 +119,14 @@ body.sc-d #pileT{visibility:hidden}
 <div class="sbot dp"><div class="panel">
   <div class="items" id="items"></div>
   <div class="sl2"><label class="size">크기<input id="dsz" type="range" min="40" max="220" value="100"></label><label class="size">기울기<input id="dtl" type="range" min="-100" max="150" value="40"></label></div>
+</div></div>
+<div id="meSheet" class="sheet" hidden><div class="sheetCard" role="dialog" aria-labelledby="meT">
+  <b id="meT">내 이름표</b>
+  <label class="fld">닉네임 <span class="sub">최대 10자 · 한글·영문·숫자</span>
+    <div class="nrow"><input id="meIn" maxlength="10" autocomplete="off" enterkeyhint="done"><button id="meDice" class="pill" type="button" aria-label="무작위 이름">무작위</button></div></label>
+  <div class="fld">코트 색<div class="cols" id="meCols"></div></div>
+  <p id="meErr" class="err"></p>
+  <div class="row end"><button id="meCancel" class="pill" type="button">취소</button><button id="meSave" class="pill main" type="button">저장</button></div>
 </div></div>
 <div id="start" class="start"><div class="card">
   <p class="s">촉감 공방 · 01 눈 · 함께 만드는 눈밭</p>
@@ -249,9 +270,16 @@ function makeKid(hex){const g=new THREE.Group(),body=new THREE.Group();g.add(bod
   const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;body.add(o);return o};
   add(KG.body,cm,0,.43,0);add(KG.head,skinM,0,.93,0);add(KG.scarf,cream,0,.76,0).rotation.x=Math.PI/2;add(KG.hat,cream,0,.98,0);add(KG.band,cm,0,1.0,0).rotation.x=Math.PI/2;add(KG.pom,cm,0,1.21,0);
   add(KG.eye,eyeM,-.07,.94,.185);add(KG.eye,eyeM,.07,.94,.185);add(KG.blush,blushM,-.115,.9,.165).rotation.y=-.5;add(KG.blush,blushM,.115,.9,.165).rotation.y=.5;
-  const bootL=add(KG.boot,bootM,-.11,.06,.02),bootR=add(KG.boot,bootM,.11,.06,.02),mitL=add(KG.mit,cm,-.33,.42,.05),mitR=add(KG.mit,cm,.33,.42,.05);return{g,body,bootL,bootR,mitL,mitR}}
+  const bootL=add(KG.boot,bootM,-.11,.06,.02),bootR=add(KG.boot,bootM,.11,.06,.02),mitL=add(KG.mit,cm,-.33,.42,.05),mitR=add(KG.mit,cm,.33,.42,.05);
+  const cms=body.children.filter(o=>o.material===cm);return{g,body,bootL,bootR,mitL,mitR,setColor:ci=>{cms.forEach(o=>o.material=coatMs[ci]||coatMs[0])}}}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-const ME={id:uuid(),ci:Math.random()*COATS.length|0,n:[Math.random()*10|0,Math.random()*10|0]};
+const NA=['포근한','반짝이는','말랑한','새하얀','졸린','신난','조용한','동그란','폭신한','씩씩한'],NB=['눈송이','펭귄','곰','토끼','고양이','여우','사슴','다람쥐','부엉이','물개'];
+const randName=()=>NA[Math.random()*NA.length|0]+' '+NB[Math.random()*NB.length|0];
+const BAD=['씨발','시발','씨빨','시빨','ㅅㅂ','ㅆㅂ','ㅅ1ㅂ','병신','븅신','ㅂㅅ','좆','존나','졸라','개새','개색','새끼','섀끼','ㅅㄲ','지랄','ㅈㄹ','미친놈','미친년','엠창','니애미','느금','애미','애비','창녀','걸레','보지','자지','섹스','야동','강간','일베','한남충','김치녀','메갈','틀딱','장애인','fuck','fuk','shit','bitch','dick','pussy','cock','sex','porn','nigg','nazi','hitler','rape','cunt','slut','whore','fag'];
+function cleanName(v){if(typeof v!=='string')return '';let t=v.normalize('NFC').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 _.\-]/g,'').replace(/\s+/g,' ').trim().slice(0,10);
+  const k=t.toLowerCase().replace(/[\s_.\-0-9]/g,'');if(!t||BAD.some(b=>k.includes(b)))return '';return t}
+const ME=(()=>{let s={};try{s=JSON.parse(localStorage.getItem('snow-me'))||{}}catch(e){}const ci=Number.isInteger(s.ci)&&s.ci>=0&&s.ci<COATS.length?s.ci:Math.random()*COATS.length|0;return{id:uuid(),ci,name:cleanName(s.name)||randName()}})();
+const saveMe=()=>{try{localStorage.setItem('snow-me',JSON.stringify({ci:ME.ci,name:ME.name}))}catch(e){}};
 const kid=makeKid(COATS[ME.ci]),P=kid.g,body=kid.body,{bootL,bootR,mitL,mitR}=kid,coat=coatMs[ME.ci];
 S.add(P);
 const pos=(()=>{const a=Math.random()*6.283,d=1.5+Math.random()*4;return new THREE.Vector3(Math.cos(a)*d,0,Math.sin(a)*d)})();let head=Math.PI,phase=0,stepAcc=0,side=1,steps=0;
@@ -637,13 +665,16 @@ function removeDeco(id){const it=decoIndex.get(id);if(!it)return;decoIndex.delet
 function flushPending(){const p=pending.splice(0);p.forEach(([t,r])=>t==='decos'?applyDeco(r):applySculpt(r))}
 function onRow(t,ev,row,old){if(t==='snowmen'){ev==='DELETE'?removeMan(old&&old.id):applyMan(row)}else if(t==='decos'){ev==='DELETE'?removeDeco(old&&old.id):applyDeco(row)}else if(t==='sculpts'&&ev!=='DELETE')applySculpt(row)}
 /* 다른 사람들 */
-const NA=['포근한','반짝이는','말랑한','새하얀','졸린','신난','조용한','동그란','폭신한','씩씩한'],NB=['눈송이','펭귄','곰','토끼','고양이','여우','사슴','다람쥐','부엉이','물개'];
 function label(txt,hex){const c=document.createElement('canvas');c.width=256;c.height=64;const g2=c.getContext('2d');g2.font='600 28px "Gowun Dodum",sans-serif';const w=Math.min(240,g2.measureText(txt).width+28);
   g2.fillStyle='rgba(255,255,255,.88)';g2.beginPath();g2.roundRect?g2.roundRect(128-w/2,10,w,44,22):g2.rect(128-w/2,10,w,44);g2.fill();g2.fillStyle='#'+hex.toString(16).padStart(6,'0');g2.beginPath();g2.arc(128-w/2+18,32,7,0,7);g2.fill();
-  g2.fillStyle='#3b3557';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(txt,128+8,33);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,toneMapped:false}));sp.scale.set(1.2,.3,1);sp.renderOrder=50;return sp}
+  g2.fillStyle='#3b3557';g2.textAlign='center';g2.textBaseline='middle';g2.fillText(txt,128+8,33);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true,toneMapped:false}));sp.scale.set(1.6,.4,1);sp.renderOrder=50;return sp}
+let myLabel=null;function setMyLabel(){if(myLabel){P.remove(myLabel);myLabel.material.map.dispose()}myLabel=label(ME.name,COATS[ME.ci]);myLabel.position.y=1.62;P.add(myLabel)}
+setMyLabel();
 function onPos(p){if(!p||typeof p.id!=='string'||p.id===ME.id||p.id.length>64)return;let r=peers.get(p.id);const x=num(p.x,-20,20,0),z=num(p.z,-20,20,0);
-  if(!r){if(peers.size>40)return;const ci=num(p.c,0,COATS.length-1,0)|0,kd=makeKid(COATS[ci]);const nm=NA[num(p.n&&p.n[0],0,NA.length-1,0)|0]+' '+NB[num(p.n&&p.n[1],0,NB.length-1,0)|0];
-    const lb=label(nm,COATS[ci]);lb.position.y=1.62;kd.g.add(lb);kd.g.position.set(x,0,z);S.add(kd.g);r={kd,x,z,h:0,tx:x,tz:z,th:0,hr:0,ball:null,last:0,acc:0,side:1,ph:0,lx:null,lz:null,ao:aoBlob()};peers.set(p.id,r);updWho()}
+  if(!r){if(peers.size>40)return;const ci=num(p.c,0,COATS.length-1,0)|0,kd=makeKid(COATS[ci]);
+    kd.g.position.set(x,0,z);S.add(kd.g);r={ci,nm:null,lb:null,kd,x,z,h:0,tx:x,tz:z,th:0,hr:0,ball:null,last:0,acc:0,side:1,ph:0,lx:null,lz:null,ao:aoBlob()};peers.set(p.id,r);updWho()}
+  const ci2=num(p.c,0,COATS.length-1,0)|0,nm=cleanName(p.n)||'눈친구';if(ci2!==r.ci){r.ci=ci2;r.kd.setColor(ci2)}
+  if(nm!==r.nm||!r.lb||r.lbc!==ci2){if(r.lb){r.kd.g.remove(r.lb);r.lb.material.map.dispose()}r.nm=nm;r.lbc=ci2;r.lb=label(nm,COATS[ci2]);r.lb.position.y=1.62;r.kd.g.add(r.lb)}
   r.tx=x;r.tz=z;r.th=num(p.h,-10,10,0);r.hr=num(p.hr,0,1.2,0);r.w=p.m===1;r.last=performance.now();}
 function onFx(p){if(p&&p.k==='t'){const tr=trees[num(p.i,0,trees.length-1,0)|0];if(tr){jiggle(tr,1,6);if(Math.hypot(tr.x-pos.x,tr.z-pos.z)<10)boing(tr.s)}}}
 function updWho(){const el=$('who');if(!net){el.textContent='혼자 노는 중';return}el.textContent=online?'함께 '+(peers.size+1)+'명':'연결 중…'}
@@ -659,7 +690,7 @@ function stepRemote(dt,now){for(const [id,r] of peers){if(now-r.last>7000){S.rem
       b.m.position.set(px,r.hr*.92,pz);b.y=r.hr*.92;if(r.lx===null){r.lx=px;r.lz=pz}}
     else if(r.ball){S.remove(r.ball.m);if(r.ball.ao)S.remove(r.ball.ao);r.ball=null}}}
 let sendT=0,lastSent='';
-function sendPos(dt){if(!net||!online)return;sendT+=dt;const p={id:ME.id,x:r4(pos.x),z:r4(pos.z),h:Math.round(head*100)/100,c:ME.ci,n:ME.n,hr:hold?r4(hold.b.r):0,m:mode==='field'?0:1},key=JSON.stringify(p);
+function sendPos(dt){if(!net||!online)return;sendT+=dt;const p={id:ME.id,x:r4(pos.x),z:r4(pos.z),h:Math.round(head*100)/100,c:ME.ci,n:ME.name,hr:hold?r4(hold.b.r):0,m:mode==='field'?0:1},key=JSON.stringify(p);
   if((key!==lastSent&&sendT>.16)||sendT>1.2){sendT=0;lastSent=key;net.pos(p)}}
 function supaNet(cb){const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const ch=sb.channel('snow-field',{config:{broadcast:{self:false,ack:false}}});
@@ -683,6 +714,19 @@ function connect(){const local=/[?&]net=local/.test(location.search);
   const cb={pos:onPos,fx:onFx,row:onRow,status:async ok=>{const was=online;online=ok;updWho();if(ok&&!was){try{const d=await net.load();d.men.slice().reverse().forEach(applyMan);d.decos.forEach(applyDeco);d.sculpts.forEach(applySculpt)}catch(e){console.warn('snow load',e)}}}};
   try{if(local)net=localNet(cb);else if(window.supabase&&window.supabase.createClient)net=supaNet(cb)}catch(e){net=null}updWho();}
 connect();
+/* 내 이름표 설정 */
+const hex=c=>'#'+c.toString(16).padStart(6,'0');let pickCi=ME.ci;
+function showMe(){$('meName').textContent=ME.name;$('meDot').style.background=hex(COATS[ME.ci])}
+$('meCols').innerHTML=COATS.map((c,i)=>`<button type="button" data-i="${i}" style="background:${hex(c)}" aria-label="색 ${i+1}"></button>`).join('');
+function markCols(){document.querySelectorAll('#meCols button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===pickCi?'true':'false'))}
+$('meCols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickCi=+b.dataset.i;markCols()});
+$('me').onclick=()=>{pickCi=ME.ci;$('meIn').value=ME.name;$('meErr').textContent='';markCols();$('meSheet').hidden=false;setTimeout(()=>$('meIn').focus(),50)};
+$('meDice').onclick=()=>{$('meIn').value=randName();$('meErr').textContent=''};
+const closeMe=()=>{$('meSheet').hidden=true};$('meCancel').onclick=closeMe;$('meSheet').addEventListener('click',e=>{if(e.target===$('meSheet'))closeMe()});
+function saveName(){const v=cleanName($('meIn').value);if(!v){$('meErr').textContent=$('meIn').value.trim()?'쓸 수 없는 이름이에요. 다른 이름을 골라 주세요.':'이름을 적어 주세요.';return}
+  ME.name=v;ME.ci=pickCi;kid.setColor(ME.ci);saveMe();setMyLabel();showMe();lastSent='';sendT=9;closeMe();hint('이름표를 바꿨어요');}
+$('meSave').onclick=saveName;$('meIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')saveName();if(e.key==='Escape')closeMe()});
+showMe();
 
 /* ================= 루프 ================= */
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?52:40;cam.updateProjectionMatrix();
